@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-okibi
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.okibithermalmatching.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-okibi")
+  (:iri-base "https://itonami.cloud/ns/okibi-thermal-matching#")
+
+  (class :okibi-thermal-matching/HeatSource
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/sourceName :okibi-thermal-matching/outputTempCelsius :okibi-thermal-matching/availableKw :okibi-thermal-matching/latitude :okibi-thermal-matching/longitude :okibi-thermal-matching/commissionedAt])
+    (:invariant "source.outputTempCelsius >= sink.requiredTempCelsius + 5.0")
+    (:meaning "Physical invariant enforcing that a heat source must exceed a sink's required temperature by at least 5°C before a match is valid."))
+
+  (class :okibi-thermal-matching/HeatSink
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/sinkName :okibi-thermal-matching/requiredTempCelsius :okibi-thermal-matching/demandKw :okibi-thermal-matching/latitude :okibi-thermal-matching/longitude :okibi-thermal-matching/operationalSince])
+    (:invariant "distance(source, sink) <= 5.0")
+    (:meaning "Physical invariant enforcing that heat is local — a match is only valid when source and sink are within 5 km."))
+
+  (class :okibi-thermal-matching/ThermalMatch
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/qualityScore :okibi-thermal-matching/matchedKw :okibi-thermal-matching/temperatureDeltaCelsius :okibi-thermal-matching/distanceKm :okibi-thermal-matching/matchedAt])
+    (:invariant "quality = (1 - distanceKm / 5.0) * min(availableKw, demandKw)")
+    (:meaning "Computational function that derives match quality from distance decay and availability weighting."))
+
+  (class :okibi-thermal-matching/MioVerification
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/verificationStatus :okibi-thermal-matching/submittedAt :okibi-thermal-matching/verifiedAt :okibi-thermal-matching/isVerified])
+    (:invariant "forAll m1, m2 in matches: qualityScore(m1) >= qualityScore(m2) => allocate(m1) before allocate(m2)")
+    (:meaning "Scheduling invariant that ensures matches are allocated by descending quality score before surplus and unmet demand are computed."))
+
+  (class :okibi-thermal-matching/UnmatchedSurplus
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/surplusKw :okibi-thermal-matching/surplusTempCelsius :okibi-thermal-matching/computedAt])
+    (:invariant "no action of type dispatch exists within okibi ontology")
+    (:meaning "Governance invariant (G1 map-not-dispatch) ensuring okibi never issues a dispatch order; actuation is delegated to hikari."))
+
+  (class :okibi-thermal-matching/UnmatchedDemand
+    (:extends [:kotoba/Resource])
+    (:implements [:okibi-thermal-matching/DomainGovernedArtifact])
+    (:primary-key :okibi-thermal-matching/entityId)
+    (:required [:okibi-thermal-matching/entityId :okibi-thermal-matching/unmetKw :okibi-thermal-matching/requiredTempCelsius :okibi-thermal-matching/computedAt])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "Heat demand from a sink that could not be fulfilled during greedy matching."))
+
+  (relation :okibi-thermal-matching/sourceProducesMatch
+    (:from :okibi-thermal-matching/HeatSource)
+    (:to :okibi-thermal-matching/ThermalMatch)
+    (:foreign-key :okibi-thermal-matching/entityId))
+
+  (relation :okibi-thermal-matching/sinkConsumesMatch
+    (:from :okibi-thermal-matching/HeatSink)
+    (:to :okibi-thermal-matching/ThermalMatch)
+    (:foreign-key :okibi-thermal-matching/entityId))
+
+  (relation :okibi-thermal-matching/matchVerifiedByMio
+    (:from :okibi-thermal-matching/ThermalMatch)
+    (:to :okibi-thermal-matching/MioVerification)
+    (:foreign-key :okibi-thermal-matching/entityId))
+
+  (relation :okibi-thermal-matching/sourceYieldsSurplus
+    (:from :okibi-thermal-matching/HeatSource)
+    (:to :okibi-thermal-matching/UnmatchedSurplus)
+    (:foreign-key :okibi-thermal-matching/entityId))
+
+  (relation :okibi-thermal-matching/sinkHasUnmetDemand
+    (:from :okibi-thermal-matching/HeatSink)
+    (:to :okibi-thermal-matching/UnmatchedDemand)
+    (:foreign-key :okibi-thermal-matching/entityId))
+
+  (action :okibi-thermal-matching/compute-thermal-match
+    (:target :okibi-thermal-matching/ThermalMatch)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Evaluate a source-sink pair against the temperature-cascade gate (source.temp ≥ sink.required_temp + 5°C) and the locality gate (distance ≤ 5 km), then compute quality score and ma"))
+
+  (action :okibi-thermal-matching/submit-mio-verification
+    (:target :okibi-thermal-matching/MioVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Submit a realized thermal match to the mio verification backbone (R1) for confirmation."))
+
+  (action :okibi-thermal-matching/record-unmatched-surplus
+    (:target :okibi-thermal-matching/UnmatchedSurplus)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log residual waste heat from a source that could not be allocated to any sink during greedy allocation."))
+
+  (action :okibi-thermal-matching/record-unmatched-demand
+    (:target :okibi-thermal-matching/UnmatchedDemand)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Log heat demand from a sink that could not be fulfilled during greedy allocation."))
+
+  (action :okibi-thermal-matching/confirm-mio-verification
+    (:target :okibi-thermal-matching/MioVerification)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Mark a pending mio verification record as confirmed after backbone validation."))
+
+)
