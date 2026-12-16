@@ -17,28 +17,32 @@ import type {
 
 export namespace UnmatchedDemand {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'requiredTempCelsius'
-    | 'unmetKw'
+    | 'isResolved'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
+    | 'shortfallReason'
+    | 'unmetKilowatts'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sinkRecord: $SingleLinkAccessor<HeatSink>;
+    readonly demandSink: $SingleLinkAccessor<HeatSink>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +76,39 @@ export namespace UnmatchedDemand {
     /**
      *   property status: active
      *
-     *   display name: 'RequiredTempCelsius'
+     *   display name: 'IsResolved'
      */
-    readonly requiredTempCelsius: $PropType['double'] | undefined;
+    readonly isResolved: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'UnmetKw'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly unmetKw: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ShortfallReason'
+     */
+    readonly shortfallReason: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'UnmetKilowatts'
+     */
+    readonly unmetKilowatts: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +151,7 @@ export interface UnmatchedDemand extends $ObjectTypeDefinition {
     strictProps: UnmatchedDemand.StrictProps;
     requiredProps: 'entityId';
     apiName: 'UnmatchedDemand';
-    description: 'Heat demand from a sink that could not be fulfilled during greedy matching.';
+    description: 'A heat demand that could not be satisfied by any available source under current gates.';
     displayName: 'Unmatched Demand';
     icon: {
       type: 'blueprint';
@@ -132,13 +160,13 @@ export interface UnmatchedDemand extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sinkRecord: $ObjectMetadata.Link<HeatSink, false>;
+      demandSink: $ObjectMetadata.Link<HeatSink, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +175,9 @@ export interface UnmatchedDemand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +211,39 @@ export interface UnmatchedDemand extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'RequiredTempCelsius'
+       *   display name: 'IsResolved'
        */
-      requiredTempCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      isResolved: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'UnmetKw'
+       *   display name: 'OntologyVerificationState'
        */
-      unmetKw: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ShortfallReason'
+       */
+      shortfallReason: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'UnmetKilowatts'
+       */
+      unmetKilowatts: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

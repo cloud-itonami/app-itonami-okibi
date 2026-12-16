@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace confirmMioVerification {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,11 +47,23 @@ export namespace confirmMioVerification {
       nullable: false;
       type: 'string';
     };
-    isVerified: {
-      displayName: 'IsVerified';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
       nullable: true;
-      type: 'boolean';
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    resolvedAt: {
+      displayName: 'ResolvedAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
     };
     submittedAt: {
       displayName: 'SubmittedAt';
@@ -71,18 +89,14 @@ export namespace confirmMioVerification {
       nullable: false;
       type: 'string';
     };
-    verifiedAt: {
-      displayName: 'VerifiedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
   };
 
   /**
-   * Mark a pending mio verification record as confirmed after backbone validation.
+   * Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -93,7 +107,11 @@ export namespace confirmMioVerification {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isVerified?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly resolvedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly submittedAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -102,14 +120,12 @@ export namespace confirmMioVerification {
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
 
     readonly verificationStatus: ActionParam.PrimitiveType<'string'>;
-
-    readonly verifiedAt: ActionParam.PrimitiveType<'timestamp'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Mark a pending mio verification record as confirmed after backbone validation.
+     * Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: confirmMioVerification.Params,
@@ -124,28 +140,30 @@ export namespace confirmMioVerification {
 }
 
 /**
- * Mark a pending mio verification record as confirmed after backbone validation.
+ * Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isVerified]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} resolvedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} submittedAt
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  * @param {ActionParam.PrimitiveType<"string">} verificationStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} verifiedAt
  */
 export interface confirmMioVerification extends ActionDefinition<confirmMioVerification.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'confirmMioVerification';
-    description: 'Mark a pending mio verification record as confirmed after backbone validation.';
+    description: 'Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.';
     displayName: 'Confirm Mio Verification';
     modifiedEntities: {
       MioVerification: {

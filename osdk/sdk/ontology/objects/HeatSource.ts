@@ -3,6 +3,8 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { ThermalMatch } from './ThermalMatch.js';
 import type { UnmatchedSurplus } from './UnmatchedSurplus.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,8 +20,8 @@ import type {
 
 export namespace HeatSource {
   export type PropertyKeys =
-    | 'availableKw'
-    | 'commissionedAt'
+    | 'availableKilowatts'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
@@ -27,13 +29,18 @@ export namespace HeatSource {
     | 'governanceStatus'
     | 'latitude'
     | 'longitude'
-    | 'outputTempCelsius'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'sourceName'
+    | 'sourceType'
+    | 'temperatureCelsius'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly producedMatches: ThermalMatch.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
     readonly surplusRecords: UnmatchedSurplus.ObjectSet;
   }
 
@@ -41,15 +48,15 @@ export namespace HeatSource {
     /**
      *   property status: active
      *
-     *   display name: 'AvailableKw'
+     *   display name: 'AvailableKilowatts'
      */
-    readonly availableKw: $PropType['double'] | undefined;
+    readonly availableKilowatts: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'CommissionedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly commissionedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -95,15 +102,33 @@ export namespace HeatSource {
     /**
      *   property status: active
      *
-     *   display name: 'OutputTempCelsius'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly outputTempCelsius: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'SourceName'
      */
     readonly sourceName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SourceType'
+     */
+    readonly sourceType: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'TemperatureCelsius'
+     */
+    readonly temperatureCelsius: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +171,8 @@ export interface HeatSource extends $ObjectTypeDefinition {
     strictProps: HeatSource.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HeatSource';
-    description: 'A facility or process that emits waste heat at a measurable temperature and power level.';
-    displayName: 'Waste-Heat Source';
+    description: 'A facility or process emitting waste heat available for capture and redistribution.';
+    displayName: 'Heat Source';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,13 +180,15 @@ export interface HeatSource extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       producedMatches: $ObjectMetadata.Link<ThermalMatch, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
       surplusRecords: $ObjectMetadata.Link<UnmatchedSurplus, true>;
     };
     pluralDisplayName: '';
@@ -171,15 +198,15 @@ export interface HeatSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvailableKw'
+       *   display name: 'AvailableKilowatts'
        */
-      availableKw: $PropertyDef<'double', 'nullable', 'single'>;
+      availableKilowatts: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'CommissionedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      commissionedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -225,15 +252,33 @@ export interface HeatSource extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OutputTempCelsius'
+       *   display name: 'OntologyVerificationState'
        */
-      outputTempCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'SourceName'
        */
       sourceName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SourceType'
+       */
+      sourceType: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'TemperatureCelsius'
+       */
+      temperatureCelsius: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *

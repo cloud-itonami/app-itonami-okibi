@@ -17,23 +17,31 @@ import type {
 
 export namespace MioVerification {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isVerified'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'resolvedAt'
     | 'submittedAt'
     | 'updatedAt'
     | 'validationDigest'
-    | 'verificationStatus'
-    | 'verifiedAt';
+    | 'verificationStatus';
 
   export interface Links {
     readonly verifiedMatch: $SingleLinkAccessor<ThermalMatch>;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +75,21 @@ export namespace MioVerification {
     /**
      *   property status: active
      *
-     *   display name: 'IsVerified'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isVerified: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'ResolvedAt'
+     */
+    readonly resolvedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -94,12 +114,6 @@ export namespace MioVerification {
      *   display name: 'VerificationStatus'
      */
     readonly verificationStatus: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VerifiedAt'
-     */
-    readonly verifiedAt: $PropType['timestamp'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -130,7 +144,7 @@ export interface MioVerification extends $ObjectTypeDefinition {
     strictProps: MioVerification.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MioVerification';
-    description: 'A verification entry submitted to the mio backbone (R1) confirming a realized thermal match.';
+    description: 'A verification event submitted to the Mio backbone (R1) confirming or rejecting a thermal match.';
     displayName: 'Mio Verification Record';
     icon: {
       type: 'blueprint';
@@ -139,10 +153,10 @@ export interface MioVerification extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       verifiedMatch: $ObjectMetadata.Link<ThermalMatch, false>;
@@ -151,6 +165,12 @@ export interface MioVerification extends $ObjectTypeDefinition {
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +204,21 @@ export interface MioVerification extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsVerified'
+       *   display name: 'OntologyVerificationState'
        */
-      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'ResolvedAt'
+       */
+      resolvedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -211,12 +243,6 @@ export interface MioVerification extends $ObjectTypeDefinition {
        *   display name: 'VerificationStatus'
        */
       verificationStatus: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VerifiedAt'
-       */
-      verifiedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
     };
     rid: 'ri.MioVerification';
     status: 'ACTIVE';

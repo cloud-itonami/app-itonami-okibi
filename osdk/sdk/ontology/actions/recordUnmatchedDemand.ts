@@ -11,11 +11,11 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace recordUnmatchedDemand {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    computedAt: {
-      displayName: 'ComputedAt';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -47,14 +47,38 @@ export namespace recordUnmatchedDemand {
       nullable: false;
       type: 'string';
     };
-    requiredTempCelsius: {
-      displayName: 'RequiredTempCelsius';
+    isResolved: {
+      displayName: 'IsResolved';
+      multiplicity: false;
+      nullable: true;
+      type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    recordedAt: {
+      displayName: 'RecordedAt';
       multiplicity: false;
       nullable: false;
-      type: 'double';
+      type: 'timestamp';
     };
-    unmetKw: {
-      displayName: 'UnmetKw';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    shortfallReason: {
+      displayName: 'ShortfallReason';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
+    unmetKilowatts: {
+      displayName: 'UnmetKilowatts';
       multiplicity: false;
       nullable: false;
       type: 'double';
@@ -74,10 +98,10 @@ export namespace recordUnmatchedDemand {
   };
 
   /**
-   * Log heat demand from a sink that could not be fulfilled during greedy allocation.
+   * Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.
    */
   export interface Params {
-    readonly computedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -89,9 +113,17 @@ export namespace recordUnmatchedDemand {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly requiredTempCelsius: ActionParam.PrimitiveType<'double'>;
+    readonly isResolved?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly unmetKw: ActionParam.PrimitiveType<'double'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly recordedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly shortfallReason: ActionParam.PrimitiveType<'string'>;
+
+    readonly unmetKilowatts: ActionParam.PrimitiveType<'double'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +133,7 @@ export namespace recordUnmatchedDemand {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Log heat demand from a sink that could not be fulfilled during greedy allocation.
+     * Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: recordUnmatchedDemand.Params,
@@ -116,27 +148,31 @@ export namespace recordUnmatchedDemand {
 }
 
 /**
- * Log heat demand from a sink that could not be fulfilled during greedy allocation.
+ * Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"timestamp">} computedAt
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"double">} requiredTempCelsius
- * @param {ActionParam.PrimitiveType<"double">} unmetKw
+ * @param {ActionParam.PrimitiveType<"boolean">} [isResolved]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"timestamp">} recordedAt
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} shortfallReason
+ * @param {ActionParam.PrimitiveType<"double">} unmetKilowatts
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface recordUnmatchedDemand extends ActionDefinition<recordUnmatchedDemand.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'recordUnmatchedDemand';
-    description: 'Log heat demand from a sink that could not be fulfilled during greedy allocation.';
+    description: 'Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.';
     displayName: 'Record Unmatched Demand';
     modifiedEntities: {
       UnmatchedDemand: {

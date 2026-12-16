@@ -18,26 +18,35 @@ import type {
 
 export namespace HeatSink {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'demandKw'
+    | 'demandKilowatts'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'latitude'
     | 'longitude'
-    | 'operationalSince'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'requiredTempCelsius'
     | 'sinkName'
+    | 'sinkType'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly consumedMatches: ThermalMatch.ObjectSet;
-    readonly unmetDemandRecords: UnmatchedDemand.ObjectSet;
+    readonly matchRecord: $SingleLinkAccessor<ThermalMatch>;
+    readonly unmetDemands: UnmatchedDemand.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -47,9 +56,9 @@ export namespace HeatSink {
     /**
      *   property status: active
      *
-     *   display name: 'DemandKw'
+     *   display name: 'DemandKilowatts'
      */
-    readonly demandKw: $PropType['double'] | undefined;
+    readonly demandKilowatts: $PropType['double'] | undefined;
     /**
      *   property status: active
      *
@@ -89,9 +98,15 @@ export namespace HeatSink {
     /**
      *   property status: active
      *
-     *   display name: 'OperationalSince'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly operationalSince: $PropType['timestamp'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -104,6 +119,12 @@ export namespace HeatSink {
      *   display name: 'SinkName'
      */
     readonly sinkName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SinkType'
+     */
+    readonly sinkType: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -146,8 +167,8 @@ export interface HeatSink extends $ObjectTypeDefinition {
     strictProps: HeatSink.StrictProps;
     requiredProps: 'entityId';
     apiName: 'HeatSink';
-    description: 'A facility or process that requires heat at a specific temperature for industrial or commercial use.';
-    displayName: 'Heat-Demand Sink';
+    description: 'A facility or process requiring thermal energy input, distinct from cooling loads.';
+    displayName: 'Heat Demand Sink';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -155,19 +176,25 @@ export interface HeatSink extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      consumedMatches: $ObjectMetadata.Link<ThermalMatch, true>;
-      unmetDemandRecords: $ObjectMetadata.Link<UnmatchedDemand, true>;
+      matchRecord: $ObjectMetadata.Link<ThermalMatch, false>;
+      unmetDemands: $ObjectMetadata.Link<UnmatchedDemand, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -177,9 +204,9 @@ export interface HeatSink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'DemandKw'
+       *   display name: 'DemandKilowatts'
        */
-      demandKw: $PropertyDef<'double', 'nullable', 'single'>;
+      demandKilowatts: $PropertyDef<'double', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -219,9 +246,15 @@ export interface HeatSink extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'OperationalSince'
+       *   display name: 'OntologyVerificationState'
        */
-      operationalSince: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -234,6 +267,12 @@ export interface HeatSink extends $ObjectTypeDefinition {
        *   display name: 'SinkName'
        */
       sinkName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SinkType'
+       */
+      sinkType: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
