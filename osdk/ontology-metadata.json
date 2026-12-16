@@ -2,7 +2,7 @@
   "actionTypes": {
     "compute-thermal-match": {
       "apiName": "compute-thermal-match",
-      "description": "Evaluate a source-sink pair against the temperature-cascade gate (source.temp ≥ sink.required_temp + 5°C) and the locality gate (distance ≤ 5 km), then compute quality score and ma",
+      "description": "Runs the greedy allocator to pair a HeatSource with a HeatSink under temperature cascade (≥5°C) and locality (≤5km) gates, producing a ThermalMatch with quality score.",
       "displayName": "Compute Thermal Match",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -26,164 +35,6 @@
           },
           "description": "",
           "displayName": "DistanceKm",
-          "required": false,
-          "typeClasses": []
-        },
-        "egressPermitted": {
-          "dataType": {
-            "type": "boolean"
-          },
-          "description": "",
-          "displayName": "EgressPermitted",
-          "required": true,
-          "typeClasses": []
-        },
-        "entityId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "EntityId",
-          "required": true,
-          "typeClasses": []
-        },
-        "executionMode": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ExecutionMode",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "VALIDATE_ONLY",
-                    "value": "VALIDATE_ONLY"
-                  },
-                  {
-                    "displayName": "VALIDATE_AND_EXECUTE",
-                    "value": "VALIDATE_AND_EXECUTE"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "governanceStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "GovernanceStatus",
-          "required": true,
-          "typeClasses": [],
-          "validation": {
-            "defaultValidation": {
-              "allowedValues": {
-                "options": [
-                  {
-                    "displayName": "admitted",
-                    "value": "admitted"
-                  },
-                  {
-                    "displayName": "passed",
-                    "value": "passed"
-                  },
-                  {
-                    "displayName": "recorded",
-                    "value": "recorded"
-                  },
-                  {
-                    "displayName": "blocked",
-                    "value": "blocked"
-                  }
-                ],
-                "otherValuesAllowed": false,
-                "type": "oneOf"
-              }
-            }
-          }
-        },
-        "matchedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "MatchedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "matchedKw": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "MatchedKw",
-          "required": true,
-          "typeClasses": []
-        },
-        "qualityScore": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "QualityScore",
-          "required": true,
-          "typeClasses": []
-        },
-        "temperatureDeltaCelsius": {
-          "dataType": {
-            "type": "double"
-          },
-          "description": "",
-          "displayName": "TemperatureDeltaCelsius",
-          "required": true,
-          "typeClasses": []
-        },
-        "updatedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "UpdatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "validationDigest": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "ValidationDigest",
-          "required": true,
-          "typeClasses": []
-        }
-      },
-      "rid": "ri.action.compute-thermal-match",
-      "status": "ACTIVE"
-    },
-    "confirm-mio-verification": {
-      "apiName": "confirm-mio-verification",
-      "description": "Mark a pending mio verification record as confirmed after backbone validation.",
-      "displayName": "Confirm Mio Verification",
-      "operations": [
-        {
-          "objectTypeApiName": "MioVerification",
-          "type": "createObject"
-        }
-      ],
-      "parameters": {
-        "createdAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "CreatedAt",
           "required": true,
           "typeClasses": []
         },
@@ -276,13 +127,58 @@
           "required": false,
           "typeClasses": []
         },
-        "submittedAt": {
+        "matchTimestamp": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "SubmittedAt",
+          "displayName": "MatchTimestamp",
+          "required": false,
+          "typeClasses": []
+        },
+        "matchedKilowatts": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "MatchedKilowatts",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "qualityScore": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "QualityScore",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "temperatureDeltaCelsius": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "TemperatureDeltaCelsius",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -302,47 +198,29 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "verificationStatus": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VerificationStatus",
-          "required": true,
-          "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": true,
-          "typeClasses": []
         }
       },
-      "rid": "ri.action.confirm-mio-verification",
+      "rid": "ri.action.compute-thermal-match",
       "status": "ACTIVE"
     },
-    "record-unmatched-demand": {
-      "apiName": "record-unmatched-demand",
-      "description": "Log heat demand from a sink that could not be fulfilled during greedy allocation.",
-      "displayName": "Record Unmatched Demand",
+    "confirm-mio-verification": {
+      "apiName": "confirm-mio-verification",
+      "description": "Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.",
+      "displayName": "Confirm Mio Verification",
       "operations": [
         {
-          "objectTypeApiName": "UnmatchedDemand",
+          "objectTypeApiName": "MioVerification",
           "type": "createObject"
         }
       ],
       "parameters": {
-        "computedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ComputedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -434,21 +312,233 @@
             }
           }
         },
-        "requiredTempCelsius": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "double"
+            "type": "string"
           },
           "description": "",
-          "displayName": "RequiredTempCelsius",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
           "required": true,
           "typeClasses": []
         },
-        "unmetKw": {
+        "submittedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "SubmittedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        },
+        "verificationStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "VerificationStatus",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.confirm-mio-verification",
+      "status": "ACTIVE"
+    },
+    "record-unmatched-demand": {
+      "apiName": "record-unmatched-demand",
+      "description": "Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.",
+      "displayName": "Record Unmatched Demand",
+      "operations": [
+        {
+          "objectTypeApiName": "UnmatchedDemand",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "isResolved": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "IsResolved",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RecordedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "shortfallReason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ShortfallReason",
+          "required": true,
+          "typeClasses": []
+        },
+        "unmetKilowatts": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "UnmetKw",
+          "displayName": "UnmetKilowatts",
           "required": true,
           "typeClasses": []
         },
@@ -476,7 +566,7 @@
     },
     "record-unmatched-surplus": {
       "apiName": "record-unmatched-surplus",
-      "description": "Log residual waste heat from a source that could not be allocated to any sink during greedy allocation.",
+      "description": "Logs waste heat supply that exceeded all matched demand within the locality window, capturing surplus kilowatts and reason.",
       "displayName": "Record Unmatched Surplus",
       "operations": [
         {
@@ -485,13 +575,13 @@
         }
       ],
       "parameters": {
-        "computedAt": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "timestamp"
+            "type": "string"
           },
           "description": "",
-          "displayName": "ComputedAt",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -583,21 +673,57 @@
             }
           }
         },
-        "surplusKw": {
+        "isDissipated": {
           "dataType": {
-            "type": "double"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "SurplusKw",
+          "displayName": "IsDissipated",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "recordedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RecordedAt",
           "required": true,
           "typeClasses": []
         },
-        "surplusTempCelsius": {
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "surplusKilowatts": {
           "dataType": {
             "type": "double"
           },
           "description": "",
-          "displayName": "SurplusTempCelsius",
+          "displayName": "SurplusKilowatts",
+          "required": true,
+          "typeClasses": []
+        },
+        "surplusReason": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SurplusReason",
           "required": true,
           "typeClasses": []
         },
@@ -625,7 +751,7 @@
     },
     "submit-mio-verification": {
       "apiName": "submit-mio-verification",
-      "description": "Submit a realized thermal match to the mio verification backbone (R1) for confirmation.",
+      "description": "Submits a ThermalMatch to the Mio verification backbone (R1) for approval, generating a verification record with SUBMITTED status.",
       "displayName": "Submit Mio Verification",
       "operations": [
         {
@@ -634,6 +760,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -723,13 +858,31 @@
             }
           }
         },
-        "isVerified": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsVerified",
+          "displayName": "OntologyVerificationState",
           "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "resolvedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ResolvedAt",
+          "required": true,
           "typeClasses": []
         },
         "submittedAt": {
@@ -767,15 +920,6 @@
           "displayName": "VerificationStatus",
           "required": true,
           "typeClasses": []
-        },
-        "verifiedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "VerifiedAt",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.submit-mio-verification",
@@ -784,117 +928,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-okibi under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "HeatSink": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -903,17 +1039,18 @@
       },
       "linkTypes": [
         {
-          "apiName": "consumedMatches",
-          "cardinality": "MANY",
-          "displayName": "consumedMatches",
-          "linkTypeRid": "ri.HeatSink.sink-consumes-match.ThermalMatch",
+          "apiName": "matchRecord",
+          "cardinality": "ONE",
+          "displayName": "matchRecord",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.ThermalMatch.match-serves-sink.HeatSink",
           "objectTypeApiName": "ThermalMatch",
           "status": "ACTIVE"
         },
         {
-          "apiName": "unmetDemandRecords",
+          "apiName": "unmetDemands",
           "cardinality": "MANY",
-          "displayName": "unmetDemandRecords",
+          "displayName": "unmetDemands",
           "linkTypeRid": "ri.HeatSink.sink-has-unmet-demand.UnmatchedDemand",
           "objectTypeApiName": "UnmatchedDemand",
           "status": "ACTIVE"
@@ -923,8 +1060,8 @@
         "aliases": [],
         "apiName": "HeatSink",
         "datasources": [],
-        "description": "A facility or process that requires heat at a specific temperature for industrial or commercial use.",
-        "displayName": "Heat-Demand Sink",
+        "description": "A facility or process requiring thermal energy input, distinct from cooling loads.",
+        "displayName": "Heat Demand Sink",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -933,6 +1070,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HeatSink.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -945,12 +1094,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "demandKw": {
+          "demandKilowatts": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "DemandKw",
-            "rid": "ri.HeatSink.demandKw",
+            "displayName": "DemandKilowatts",
+            "rid": "ri.HeatSink.demandKilowatts",
             "status": {
               "type": "active"
             },
@@ -1029,12 +1178,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "operationalSince": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "OperationalSince",
-            "rid": "ri.HeatSink.operationalSince",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HeatSink.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HeatSink.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1059,6 +1220,18 @@
             },
             "displayName": "SinkName",
             "rid": "ri.HeatSink.sinkName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sinkType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SinkType",
+            "rid": "ri.HeatSink.sinkType",
             "status": {
               "type": "active"
             },
@@ -1099,7 +1272,7 @@
     "HeatSource": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1119,8 +1292,26 @@
           "apiName": "surplusRecords",
           "cardinality": "MANY",
           "displayName": "surplusRecords",
-          "linkTypeRid": "ri.HeatSource.source-yields-surplus.UnmatchedSurplus",
+          "linkTypeRid": "ri.HeatSource.source-has-unmatched-surplus.UnmatchedSurplus",
           "objectTypeApiName": "UnmatchedSurplus",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.okibi-thermal-matching-to-repository-anchor.HeatSource",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.okibi-thermal-matching-to-canonical-parent.HeatSource",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1128,8 +1319,8 @@
         "aliases": [],
         "apiName": "HeatSource",
         "datasources": [],
-        "description": "A facility or process that emits waste heat at a measurable temperature and power level.",
-        "displayName": "Waste-Heat Source",
+        "description": "A facility or process emitting waste heat available for capture and redistribution.",
+        "displayName": "Heat Source",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1138,24 +1329,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "availableKw": {
+          "availableKilowatts": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "AvailableKw",
-            "rid": "ri.HeatSource.availableKw",
+            "displayName": "AvailableKilowatts",
+            "rid": "ri.HeatSource.availableKilowatts",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "commissionedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CommissionedAt",
-            "rid": "ri.HeatSource.commissionedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.HeatSource.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1246,12 +1437,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "outputTempCelsius": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "OutputTempCelsius",
-            "rid": "ri.HeatSource.outputTempCelsius",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.HeatSource.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.HeatSource.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1264,6 +1467,30 @@
             },
             "displayName": "SourceName",
             "rid": "ri.HeatSource.sourceName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "sourceType": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SourceType",
+            "rid": "ri.HeatSource.sourceType",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "temperatureCelsius": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "TemperatureCelsius",
+            "rid": "ri.HeatSource.temperatureCelsius",
             "status": {
               "type": "active"
             },
@@ -1304,7 +1531,7 @@
     "MioVerification": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1317,7 +1544,7 @@
           "cardinality": "ONE",
           "displayName": "verifiedMatch",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.ThermalMatch.match-verified-by-mio.MioVerification",
+          "linkTypeRid": "ri.ThermalMatch.match-requires-verification.MioVerification",
           "objectTypeApiName": "ThermalMatch",
           "status": "ACTIVE"
         }
@@ -1326,7 +1553,7 @@
         "aliases": [],
         "apiName": "MioVerification",
         "datasources": [],
-        "description": "A verification entry submitted to the mio backbone (R1) confirming a realized thermal match.",
+        "description": "A verification event submitted to the Mio backbone (R1) confirming or rejecting a thermal match.",
         "displayName": "Mio Verification Record",
         "icon": {
           "color": "#2D72D2",
@@ -1336,6 +1563,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MioVerification.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1396,12 +1635,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isVerified": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsVerified",
-            "rid": "ri.MioVerification.isVerified",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MioVerification.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MioVerification.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "resolvedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ResolvedAt",
+            "rid": "ri.MioVerification.resolvedAt",
             "status": {
               "type": "active"
             },
@@ -1455,18 +1718,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "verifiedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "VerifiedAt",
-            "rid": "ri.MioVerification.verifiedAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.MioVerification",
@@ -1478,7 +1729,7 @@
     "ThermalMatch": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1487,20 +1738,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceRecord",
+          "apiName": "sourceFacility",
           "cardinality": "ONE",
-          "displayName": "sourceRecord",
+          "displayName": "sourceFacility",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.HeatSource.source-produces-match.ThermalMatch",
           "objectTypeApiName": "HeatSource",
           "status": "ACTIVE"
         },
         {
-          "apiName": "sinkRecord",
-          "cardinality": "ONE",
-          "displayName": "sinkRecord",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HeatSink.sink-consumes-match.ThermalMatch",
+          "apiName": "servedSinks",
+          "cardinality": "MANY",
+          "displayName": "servedSinks",
+          "linkTypeRid": "ri.ThermalMatch.match-serves-sink.HeatSink",
           "objectTypeApiName": "HeatSink",
           "status": "ACTIVE"
         },
@@ -1508,7 +1758,7 @@
           "apiName": "verificationRecords",
           "cardinality": "MANY",
           "displayName": "verificationRecords",
-          "linkTypeRid": "ri.ThermalMatch.match-verified-by-mio.MioVerification",
+          "linkTypeRid": "ri.ThermalMatch.match-requires-verification.MioVerification",
           "objectTypeApiName": "MioVerification",
           "status": "ACTIVE"
         }
@@ -1517,7 +1767,7 @@
         "aliases": [],
         "apiName": "ThermalMatch",
         "datasources": [],
-        "description": "A realized pairing of a heat source to a heat sink that satisfies both the temperature-cascade and locality gates.",
+        "description": "A realized pairing of a heat source to a heat sink satisfying both temperature cascade and locality gates.",
         "displayName": "Thermal Match",
         "icon": {
           "color": "#2D72D2",
@@ -1527,6 +1777,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.ThermalMatch.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1599,24 +1861,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "matchedAt": {
+          "isVerified": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "MatchedAt",
-            "rid": "ri.ThermalMatch.matchedAt",
+            "displayName": "IsVerified",
+            "rid": "ri.ThermalMatch.isVerified",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "matchedKw": {
+          "matchTimestamp": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "MatchTimestamp",
+            "rid": "ri.ThermalMatch.matchTimestamp",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "matchedKilowatts": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "MatchedKw",
-            "rid": "ri.ThermalMatch.matchedKw",
+            "displayName": "MatchedKilowatts",
+            "rid": "ri.ThermalMatch.matchedKilowatts",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.ThermalMatch.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1629,6 +1915,18 @@
             },
             "displayName": "QualityScore",
             "rid": "ri.ThermalMatch.qualityScore",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.ThermalMatch.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1681,7 +1979,7 @@
     "UnmatchedDemand": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1690,9 +1988,9 @@
       },
       "linkTypes": [
         {
-          "apiName": "sinkRecord",
+          "apiName": "demandSink",
           "cardinality": "ONE",
-          "displayName": "sinkRecord",
+          "displayName": "demandSink",
           "foreignKeyPropertyApiName": "entityId",
           "linkTypeRid": "ri.HeatSink.sink-has-unmet-demand.UnmatchedDemand",
           "objectTypeApiName": "HeatSink",
@@ -1703,7 +2001,7 @@
         "aliases": [],
         "apiName": "UnmatchedDemand",
         "datasources": [],
-        "description": "Heat demand from a sink that could not be fulfilled during greedy matching.",
+        "description": "A heat demand that could not be satisfied by any available source under current gates.",
         "displayName": "Unmatched Demand",
         "icon": {
           "color": "#2D72D2",
@@ -1713,12 +2011,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "computedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ComputedAt",
-            "rid": "ri.UnmatchedDemand.computedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.UnmatchedDemand.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1785,24 +2083,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "requiredTempCelsius": {
+          "isResolved": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "RequiredTempCelsius",
-            "rid": "ri.UnmatchedDemand.requiredTempCelsius",
+            "displayName": "IsResolved",
+            "rid": "ri.UnmatchedDemand.isResolved",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "unmetKw": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.UnmatchedDemand.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.UnmatchedDemand.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.UnmatchedDemand.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "shortfallReason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "ShortfallReason",
+            "rid": "ri.UnmatchedDemand.shortfallReason",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "unmetKilowatts": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "UnmetKw",
-            "rid": "ri.UnmatchedDemand.unmetKw",
+            "displayName": "UnmetKilowatts",
+            "rid": "ri.UnmatchedDemand.unmetKilowatts",
             "status": {
               "type": "active"
             },
@@ -1843,7 +2189,7 @@
     "UnmatchedSurplus": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1852,11 +2198,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "sourceRecord",
+          "apiName": "surplusSource",
           "cardinality": "ONE",
-          "displayName": "sourceRecord",
+          "displayName": "surplusSource",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.HeatSource.source-yields-surplus.UnmatchedSurplus",
+          "linkTypeRid": "ri.HeatSource.source-has-unmatched-surplus.UnmatchedSurplus",
           "objectTypeApiName": "HeatSource",
           "status": "ACTIVE"
         }
@@ -1865,7 +2211,7 @@
         "aliases": [],
         "apiName": "UnmatchedSurplus",
         "datasources": [],
-        "description": "Residual waste heat from a source that could not be allocated to any sink during greedy matching.",
+        "description": "Waste heat supply that exceeded all matched demand within the locality window.",
         "displayName": "Unmatched Surplus",
         "icon": {
           "color": "#2D72D2",
@@ -1875,12 +2221,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "computedAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "ComputedAt",
-            "rid": "ri.UnmatchedSurplus.computedAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.UnmatchedSurplus.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1947,24 +2293,72 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "surplusKw": {
+          "isDissipated": {
             "dataType": {
-              "type": "double"
+              "type": "boolean"
             },
-            "displayName": "SurplusKw",
-            "rid": "ri.UnmatchedSurplus.surplusKw",
+            "displayName": "IsDissipated",
+            "rid": "ri.UnmatchedSurplus.isDissipated",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "surplusTempCelsius": {
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.UnmatchedSurplus.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "recordedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RecordedAt",
+            "rid": "ri.UnmatchedSurplus.recordedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.UnmatchedSurplus.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "surplusKilowatts": {
             "dataType": {
               "type": "double"
             },
-            "displayName": "SurplusTempCelsius",
-            "rid": "ri.UnmatchedSurplus.surplusTempCelsius",
+            "displayName": "SurplusKilowatts",
+            "rid": "ri.UnmatchedSurplus.surplusKilowatts",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "surplusReason": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SurplusReason",
+            "rid": "ri.UnmatchedSurplus.surplusReason",
             "status": {
               "type": "active"
             },
@@ -2001,54 +2395,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "okibiThermalMatchingGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "okibiThermalMatchingGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.okibi-thermal-matching-to-repository-anchor.HeatSource",
+          "objectTypeApiName": "HeatSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "okibiThermalMatchingDomainItems",
+          "cardinality": "MANY",
+          "displayName": "okibiThermalMatchingDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.okibi-thermal-matching-to-canonical-parent.HeatSource",
+          "objectTypeApiName": "HeatSource",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiOkibi",
-    "description": "Ontology for matching waste-heat sources to heat-demand sinks under temperature-cascade and locality gates, then routing realized matches to the mio verification backbone.",
+    "description": "Ontology for matching waste-heat sources to heat-demand sinks under temperature-cascade and locality gates, with Mio verification backbone integration.",
     "displayName": "Okibi Thermal Matching Market",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-okibi-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

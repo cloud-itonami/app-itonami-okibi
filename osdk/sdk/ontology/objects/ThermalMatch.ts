@@ -19,26 +19,36 @@ import type {
 
 export namespace ThermalMatch {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'distanceKm'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'matchedAt'
-    | 'matchedKw'
+    | 'isVerified'
+    | 'matchedKilowatts'
+    | 'matchTimestamp'
+    | 'ontologyVerificationState'
     | 'qualityScore'
+    | 'repositoryAnchorId'
     | 'temperatureDeltaCelsius'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sinkRecord: $SingleLinkAccessor<HeatSink>;
-    readonly sourceRecord: $SingleLinkAccessor<HeatSource>;
+    readonly servedSinks: HeatSink.ObjectSet;
+    readonly sourceFacility: $SingleLinkAccessor<HeatSource>;
     readonly verificationRecords: MioVerification.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -78,21 +88,39 @@ export namespace ThermalMatch {
     /**
      *   property status: active
      *
-     *   display name: 'MatchedAt'
+     *   display name: 'IsVerified'
      */
-    readonly matchedAt: $PropType['timestamp'] | undefined;
+    readonly isVerified: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MatchedKw'
+     *   display name: 'MatchedKilowatts'
      */
-    readonly matchedKw: $PropType['double'] | undefined;
+    readonly matchedKilowatts: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'MatchTimestamp'
+     */
+    readonly matchTimestamp: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'QualityScore'
      */
     readonly qualityScore: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -141,7 +169,7 @@ export interface ThermalMatch extends $ObjectTypeDefinition {
     strictProps: ThermalMatch.StrictProps;
     requiredProps: 'entityId';
     apiName: 'ThermalMatch';
-    description: 'A realized pairing of a heat source to a heat sink that satisfies both the temperature-cascade and locality gates.';
+    description: 'A realized pairing of a heat source to a heat sink satisfying both temperature cascade and locality gates.';
     displayName: 'Thermal Match';
     icon: {
       type: 'blueprint';
@@ -150,20 +178,26 @@ export interface ThermalMatch extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sinkRecord: $ObjectMetadata.Link<HeatSink, false>;
-      sourceRecord: $ObjectMetadata.Link<HeatSource, false>;
+      servedSinks: $ObjectMetadata.Link<HeatSink, true>;
+      sourceFacility: $ObjectMetadata.Link<HeatSource, false>;
       verificationRecords: $ObjectMetadata.Link<MioVerification, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -203,21 +237,39 @@ export interface ThermalMatch extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'MatchedAt'
+       *   display name: 'IsVerified'
        */
-      matchedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isVerified: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MatchedKw'
+       *   display name: 'MatchedKilowatts'
        */
-      matchedKw: $PropertyDef<'double', 'nullable', 'single'>;
+      matchedKilowatts: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'MatchTimestamp'
+       */
+      matchTimestamp: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'QualityScore'
        */
       qualityScore: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

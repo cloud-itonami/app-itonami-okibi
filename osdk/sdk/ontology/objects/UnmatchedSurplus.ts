@@ -17,28 +17,32 @@ import type {
 
 export namespace UnmatchedSurplus {
   export type PropertyKeys =
-    | 'computedAt'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'surplusKw'
-    | 'surplusTempCelsius'
+    | 'isDissipated'
+    | 'ontologyVerificationState'
+    | 'recordedAt'
+    | 'repositoryAnchorId'
+    | 'surplusKilowatts'
+    | 'surplusReason'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly sourceRecord: $SingleLinkAccessor<HeatSource>;
+    readonly surplusSource: $SingleLinkAccessor<HeatSource>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'ComputedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly computedAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -72,15 +76,39 @@ export namespace UnmatchedSurplus {
     /**
      *   property status: active
      *
-     *   display name: 'SurplusKw'
+     *   display name: 'IsDissipated'
      */
-    readonly surplusKw: $PropType['double'] | undefined;
+    readonly isDissipated: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SurplusTempCelsius'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly surplusTempCelsius: $PropType['double'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RecordedAt'
+     */
+    readonly recordedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurplusKilowatts'
+     */
+    readonly surplusKilowatts: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SurplusReason'
+     */
+    readonly surplusReason: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -123,7 +151,7 @@ export interface UnmatchedSurplus extends $ObjectTypeDefinition {
     strictProps: UnmatchedSurplus.StrictProps;
     requiredProps: 'entityId';
     apiName: 'UnmatchedSurplus';
-    description: 'Residual waste heat from a source that could not be allocated to any sink during greedy matching.';
+    description: 'Waste heat supply that exceeded all matched demand within the locality window.';
     displayName: 'Unmatched Surplus';
     icon: {
       type: 'blueprint';
@@ -132,13 +160,13 @@ export interface UnmatchedSurplus extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      sourceRecord: $ObjectMetadata.Link<HeatSource, false>;
+      surplusSource: $ObjectMetadata.Link<HeatSource, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -147,9 +175,9 @@ export interface UnmatchedSurplus extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ComputedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      computedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -183,15 +211,39 @@ export interface UnmatchedSurplus extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SurplusKw'
+       *   display name: 'IsDissipated'
        */
-      surplusKw: $PropertyDef<'double', 'nullable', 'single'>;
+      isDissipated: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SurplusTempCelsius'
+       *   display name: 'OntologyVerificationState'
        */
-      surplusTempCelsius: $PropertyDef<'double', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RecordedAt'
+       */
+      recordedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurplusKilowatts'
+       */
+      surplusKilowatts: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SurplusReason'
+       */
+      surplusReason: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

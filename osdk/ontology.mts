@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,75 +34,119 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-okibi under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
 
 export const objHeatSource = defineObject({
   apiName: "HeatSource",
-  displayName: "Waste-Heat Source",
-  pluralDisplayName: "Waste-Heat Sources",
-  description: "A facility or process that emits waste heat at a measurable temperature and power level.",
+  displayName: "Heat Source",
+  pluralDisplayName: "Heat Sources",
+  description: "A facility or process emitting waste heat available for capture and redistribution.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     sourceName: str(),
-    outputTempCelsius: dbl(),
-    availableKw: dbl(),
+    temperatureCelsius: dbl(),
+    availableKilowatts: dbl(),
     latitude: dbl(),
     longitude: dbl(),
-    commissionedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sourceType: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -107,9 +154,9 @@ export const objHeatSource = defineObject({
 
 export const objHeatSink = defineObject({
   apiName: "HeatSink",
-  displayName: "Heat-Demand Sink",
-  pluralDisplayName: "Heat-Demand Sinks",
-  description: "A facility or process that requires heat at a specific temperature for industrial or commercial use.",
+  displayName: "Heat Demand Sink",
+  pluralDisplayName: "Heat Demand Sinks",
+  description: "A facility or process requiring thermal energy input, distinct from cooling loads.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -117,14 +164,17 @@ export const objHeatSink = defineObject({
     entityId: str(),
     sinkName: str(),
     requiredTempCelsius: dbl(),
-    demandKw: dbl(),
+    demandKilowatts: dbl(),
     latitude: dbl(),
     longitude: dbl(),
-    operationalSince: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    sinkType: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -134,21 +184,25 @@ export const objThermalMatch = defineObject({
   apiName: "ThermalMatch",
   displayName: "Thermal Match",
   pluralDisplayName: "Thermal Matchs",
-  description: "A realized pairing of a heat source to a heat sink that satisfies both the temperature-cascade and locality gates.",
+  description: "A realized pairing of a heat source to a heat sink satisfying both temperature cascade and locality gates.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
     qualityScore: dbl(),
-    matchedKw: dbl(),
-    temperatureDeltaCelsius: dbl(),
+    matchedKilowatts: dbl(),
     distanceKm: dbl(),
-    matchedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    temperatureDeltaCelsius: dbl(),
+    matchTimestamp: ts(),
+    isVerified: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -158,7 +212,7 @@ export const objMioVerification = defineObject({
   apiName: "MioVerification",
   displayName: "Mio Verification Record",
   pluralDisplayName: "Mio Verification Records",
-  description: "A verification entry submitted to the mio backbone (R1) confirming a realized thermal match.",
+  description: "A verification event submitted to the Mio backbone (R1) confirming or rejecting a thermal match.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -166,34 +220,14 @@ export const objMioVerification = defineObject({
     entityId: str(),
     verificationStatus: str(),
     submittedAt: ts(),
-    verifiedAt: ts(),
-    isVerified: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objUnmatchedSurplus = defineObject({
-  apiName: "UnmatchedSurplus",
-  displayName: "Unmatched Surplus",
-  pluralDisplayName: "Unmatched Surpluses",
-  description: "Residual waste heat from a source that could not be allocated to any sink during greedy matching.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    surplusKw: dbl(),
-    surplusTempCelsius: dbl(),
-    computedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    resolvedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -203,19 +237,49 @@ export const objUnmatchedDemand = defineObject({
   apiName: "UnmatchedDemand",
   displayName: "Unmatched Demand",
   pluralDisplayName: "Unmatched Demands",
-  description: "Heat demand from a sink that could not be fulfilled during greedy matching.",
+  description: "A heat demand that could not be satisfied by any available source under current gates.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    unmetKw: dbl(),
-    requiredTempCelsius: dbl(),
-    computedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    unmetKilowatts: dbl(),
+    shortfallReason: str(),
+    recordedAt: ts(),
+    isResolved: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objUnmatchedSurplus = defineObject({
+  apiName: "UnmatchedSurplus",
+  displayName: "Unmatched Surplus",
+  pluralDisplayName: "Unmatched Surpluses",
+  description: "Waste heat supply that exceeded all matched demand within the locality window.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    surplusKilowatts: dbl(),
+    surplusReason: str(),
+    recordedAt: ts(),
+    isDissipated: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -235,40 +299,40 @@ export const linkSourceProducesMatch = defineLink({
   toMany: {
     object: objThermalMatch,
     metadata: {
-      apiName: "sourceRecord",
-      displayName: "sourceRecord",
-      pluralDisplayName: "sourceRecord",
+      apiName: "sourceFacility",
+      displayName: "sourceFacility",
+      pluralDisplayName: "sourceFacility",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSinkConsumesMatch = defineLink({
-  apiName: "sinkConsumesMatch",
+export const linkMatchServesSink = defineLink({
+  apiName: "matchServesSink",
   one: {
-    object: objHeatSink,
+    object: objThermalMatch,
     metadata: {
-      apiName: "consumedMatches",
-      displayName: "consumedMatches",
-      pluralDisplayName: "consumedMatches",
+      apiName: "servedSinks",
+      displayName: "servedSinks",
+      pluralDisplayName: "servedSinks",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objThermalMatch,
+    object: objHeatSink,
     metadata: {
-      apiName: "sinkRecord",
-      displayName: "sinkRecord",
-      pluralDisplayName: "sinkRecord",
+      apiName: "matchRecord",
+      displayName: "matchRecord",
+      pluralDisplayName: "matchRecord",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkMatchVerifiedByMio = defineLink({
-  apiName: "matchVerifiedByMio",
+export const linkMatchRequiresVerification = defineLink({
+  apiName: "matchRequiresVerification",
   one: {
     object: objThermalMatch,
     metadata: {
@@ -290,8 +354,31 @@ export const linkMatchVerifiedByMio = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSourceYieldsSurplus = defineLink({
-  apiName: "sourceYieldsSurplus",
+export const linkSinkHasUnmetDemand = defineLink({
+  apiName: "sinkHasUnmetDemand",
+  one: {
+    object: objHeatSink,
+    metadata: {
+      apiName: "unmetDemands",
+      displayName: "unmetDemands",
+      pluralDisplayName: "unmetDemands",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objUnmatchedDemand,
+    metadata: {
+      apiName: "demandSink",
+      displayName: "demandSink",
+      pluralDisplayName: "demandSink",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkSourceHasUnmatchedSurplus = defineLink({
+  apiName: "sourceHasUnmatchedSurplus",
   one: {
     object: objHeatSource,
     metadata: {
@@ -304,49 +391,72 @@ export const linkSourceYieldsSurplus = defineLink({
   toMany: {
     object: objUnmatchedSurplus,
     metadata: {
-      apiName: "sourceRecord",
-      displayName: "sourceRecord",
-      pluralDisplayName: "sourceRecord",
+      apiName: "surplusSource",
+      displayName: "surplusSource",
+      pluralDisplayName: "surplusSource",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkSinkHasUnmetDemand = defineLink({
-  apiName: "sinkHasUnmetDemand",
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "okibiThermalMatchingToRepositoryAnchor",
   one: {
-    object: objHeatSink,
+    object: extRepositoryAnchor as unknown as ObjectType,
     metadata: {
-      apiName: "unmetDemandRecords",
-      displayName: "unmetDemandRecords",
-      pluralDisplayName: "unmetDemandRecords",
+      apiName: "okibiThermalMatchingGovernedRecords",
+      displayName: "okibiThermalMatchingGovernedRecords",
+      pluralDisplayName: "okibiThermalMatchingGovernedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objUnmatchedDemand,
+    object: objHeatSource,
     metadata: {
-      apiName: "sinkRecord",
-      displayName: "sinkRecord",
-      pluralDisplayName: "sinkRecord",
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
       visibility: "NORMAL",
     },
   },
-  manyForeignKeyProperty: "entityId",
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "okibiThermalMatchingToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "okibiThermalMatchingDomainItems",
+      displayName: "okibiThermalMatchingDomainItems",
+      pluralDisplayName: "okibiThermalMatchingDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objHeatSource,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
 });
 
 export const actionComputeThermalMatch = defineCreateObjectAction({
   objectType: objThermalMatch,
   apiName: "compute-thermal-match",
   displayName: "Compute Thermal Match",
-  description: "Evaluate a source-sink pair against the temperature-cascade gate (source.temp ≥ sink.required_temp + 5°C) and the locality gate (distance ≤ 5 km), then compute quality score and ma",
+  description: "Runs the greedy allocator to pair a HeatSource with a HeatSink under temperature cascade (≥5°C) and locality (≤5km) gates, producing a ThermalMatch with quality score.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     qualityScore: reqDbl(),
-    matchedKw: reqDbl(),
-    temperatureDeltaCelsius: reqDbl(),
+    matchedKilowatts: reqDbl(),
+    distanceKm: reqDbl(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -359,51 +469,13 @@ export const actionSubmitMioVerification = defineCreateObjectAction({
   objectType: objMioVerification,
   apiName: "submit-mio-verification",
   displayName: "Submit Mio Verification",
-  description: "Submit a realized thermal match to the mio verification backbone (R1) for confirmation.",
+  description: "Submits a ThermalMatch to the Mio verification backbone (R1) for approval, generating a verification record with SUBMITTED status.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     verificationStatus: reqStr(),
     submittedAt: reqTs(),
-    verifiedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordUnmatchedSurplus = defineCreateObjectAction({
-  objectType: objUnmatchedSurplus,
-  apiName: "record-unmatched-surplus",
-  displayName: "Record Unmatched Surplus",
-  description: "Log residual waste heat from a source that could not be allocated to any sink during greedy allocation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    surplusKw: reqDbl(),
-    surplusTempCelsius: reqDbl(),
-    computedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionRecordUnmatchedDemand = defineCreateObjectAction({
-  objectType: objUnmatchedDemand,
-  apiName: "record-unmatched-demand",
-  displayName: "Record Unmatched Demand",
-  description: "Log heat demand from a sink that could not be fulfilled during greedy allocation.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    unmetKw: reqDbl(),
-    requiredTempCelsius: reqDbl(),
-    computedAt: reqTs(),
+    resolvedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -416,13 +488,51 @@ export const actionConfirmMioVerification = defineCreateObjectAction({
   objectType: objMioVerification,
   apiName: "confirm-mio-verification",
   displayName: "Confirm Mio Verification",
-  description: "Mark a pending mio verification record as confirmed after backbone validation.",
+  description: "Approves or rejects a pending MioVerification record, updating status to APPROVED or REJECTED and setting resolvedAt timestamp.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     verificationStatus: reqStr(),
     submittedAt: reqTs(),
-    verifiedAt: reqTs(),
+    resolvedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordUnmatchedDemand = defineCreateObjectAction({
+  objectType: objUnmatchedDemand,
+  apiName: "record-unmatched-demand",
+  displayName: "Record Unmatched Demand",
+  description: "Logs a heat demand that could not be satisfied during allocation, capturing unmet kilowatts and shortfall reason.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    unmetKilowatts: reqDbl(),
+    shortfallReason: reqStr(),
+    recordedAt: reqTs(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionRecordUnmatchedSurplus = defineCreateObjectAction({
+  objectType: objUnmatchedSurplus,
+  apiName: "record-unmatched-surplus",
+  displayName: "Record Unmatched Surplus",
+  description: "Logs waste heat supply that exceeded all matched demand within the locality window, capturing surplus kilowatts and reason.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    surplusKilowatts: reqDbl(),
+    surplusReason: reqStr(),
+    recordedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
